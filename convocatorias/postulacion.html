@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  PÁGINA DE POSTULACIÓN A CONVOCATORIAS INTERNAS — Supertiendas Cañaveral S.A.S.
+  ----------------------------------------------------------------------------
+  Qué hace:
+    1. El colaborador llena sus datos (nombre, ciudad, cargo, sede, motivo...).
+    2. La página arma el correo YA ESCRITO con esos datos, el asunto correcto
+       y el destinatario.
+    3. Lo abre en su app de correo, Gmail u Outlook/Hotmail. Él solo adjunta
+       la hoja de vida y envía.
+
+  Cómo reutilizarla para otras convocatorias (sin tocar el código):
+    Se cambian los datos con parámetros en el link, por ejemplo:
+    postulacion.html?cargo=Auxiliar%20E-commerce&ciudad=Cali&cierre=20%20de%20diciembre%20de%202026
+      cargo  -> nombre del cargo (se usa en el título y en el asunto)
+      ciudad -> ciudad de la convocatoria (opcional)
+      cierre -> fecha de cierre que se muestra (opcional)
+      correo -> correo que recibe las postulaciones (opcional; por defecto el de abajo)
+
+  Dónde va: carpeta convocatorias/ del repo logo-canaveral.png (GitHub Pages).
+  Nota: ningún navegador permite adjuntar archivos a un correo desde un link,
+  por eso la hoja de vida la adjunta la persona al final.
+  ============================================================================
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postulación interna · Cañaveral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Colores de marca ---------- */
+  :root{
+    --tinta:#05200B; --bosque:#1C5A2A; --lima:#7DD105; --oro:#ffd36b;
+    --gris:#64748b; --borde:#dbe5d6; --fondo:#f3f7f1; --error:#c2410c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);font-family:'Poppins',Arial,sans-serif;color:#1e293b;-webkit-text-size-adjust:100%}
+  .contenedor{max-width:560px;margin:0 auto;padding:0 16px 40px}
+
+  /* ---------- Encabezado verde ---------- */
+  .cabecera{background:radial-gradient(circle at 80% 0%,#2a7a3a 0%,var(--bosque) 35%,var(--tinta) 100%);color:#fff;padding:22px 16px 64px;text-align:center}
+  .cabecera img{width:170px;height:auto;display:block;margin:0 auto 14px}
+  .pastilla{display:inline-block;background:var(--lima);color:var(--tinta);font-weight:800;font-size:12px;letter-spacing:2px;padding:6px 14px;border-radius:20px}
+  .cabecera h1{margin:10px 0 4px;font-size:26px;line-height:32px;font-weight:900}
+  .cabecera h1 span{color:var(--lima);white-space:nowrap}
+  .datos{font-size:13px;color:#d9ecd3}
+  .datos b{color:#fff}
+
+  /* ---------- Tarjeta del formulario ---------- */
+  .tarjeta{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(5,32,11,.12);padding:18px 16px;margin-top:-44px;position:relative}
+  .pasos{display:flex;gap:6px;margin:0 0 16px}
+  .paso{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--gris);line-height:15px}
+  .paso i{display:block;font-style:normal;width:30px;height:30px;line-height:30px;margin:0 auto 4px;border-radius:50%;background:#e8f5dc;color:var(--bosque);font-weight:900;font-size:14px}
+  .paso.activo i{background:var(--bosque);color:#fff}
+
+  label{display:block;font-size:13px;font-weight:700;color:var(--tinta);margin:12px 0 5px}
+  label small{font-weight:500;color:var(--gris)}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;/* 16px evita el zoom en iPhone */
+    padding:11px 12px;border:1.5px solid var(--borde);border-radius:12px;background:#fbfdfa;color:#1e293b;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--lima);box-shadow:0 0 0 3px rgba(125,209,5,.2);background:#fff}
+  textarea{resize:vertical;min-height:92px;line-height:22px}
+  .fila{display:flex;gap:10px}.fila>div{flex:1;min-width:0}
+  .contador{text-align:right;font-size:11px;color:var(--gris);margin-top:3px}
+  .invalido{border-color:var(--error)!important;background:#fff7ed!important}
+  .msg-error{display:none;color:var(--error);font-size:13px;font-weight:600;margin:12px 0 0}
+
+  /* ---------- Botones ---------- */
+  .btn{display:block;width:100%;border:0;cursor:pointer;font:inherit;font-weight:800;text-align:center;text-decoration:none;border-radius:30px;padding:14px 18px;font-size:16px;-webkit-tap-highlight-color:transparent}
+  .btn-principal{background:var(--lima);color:var(--tinta);margin-top:18px}
+  .btn-principal:active{transform:scale(.98)}
+  .btn-sec{background:#fff;color:var(--tinta);border:1.5px solid var(--borde);font-size:13px;padding:11px 8px;white-space:nowrap}
+  .opciones{display:flex;gap:8px;margin-top:10px}.opciones .btn{flex:1}
+
+  /* ---------- Paso 2: correo listo ---------- */
+  #listo{display:none}
+  .aviso-cv{background:#fff8e1;border:1.5px solid #f6dc8f;border-radius:14px;padding:12px 14px;font-size:14px;line-height:21px;margin:0 0 14px}
+  .aviso-cv b{color:#8a5a00}
+  .vista{background:#f8faf7;border:1px dashed var(--borde);border-radius:12px;padding:12px;font-size:13px;line-height:20px;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+  .vista-titulo{font-size:11px;font-weight:800;color:var(--gris);letter-spacing:1px;margin:14px 0 6px}
+  .enlace{background:none;border:0;color:var(--bosque);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px 0;display:block;margin:6px auto 0}
+  .pie{text-align:center;font-size:12px;color:var(--gris);margin-top:18px;line-height:18px}
+  .ok{display:none;text-align:center;font-size:12px;color:var(--bosque);font-weight:700;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ======================= ENCABEZADO ======================= -->
+<header class="cabecera">
+  <img src="../logo-canaveral-blanco.png" alt="Supertiendas Cañaveral">
+  <span class="pastilla">📢 CONVOCATORIA INTERNA</span>
+  <h1>Postúlate a <span id="txtCargo">Auxiliar E-commerce</span></h1>
+  <div class="datos" id="txtDatos"></div>
+</header>
+
+<main class="contenedor">
+  <div class="tarjeta">
+
+    <!-- Indicador de pasos -->
+    <div class="pasos">
+      <div class="paso activo" id="p1"><i>1</i>Tus datos</div>
+      <div class="paso" id="p2"><i>2</i>Abre tu correo</div>
+      <div class="paso" id="p3"><i>3</i>Adjunta tu HV y envía</div>
+    </div>
+
+    <!-- ======================= PASO 1: FORMULARIO ======================= -->
+    <section id="formulario">
+      <label for="nombre">Nombre completo *</label>
+      <input id="nombre" autocomplete="name" maxlength="80" placeholder="Ej: María Fernanda López">
+
+      <div class="fila">
+        <div>
+          <label for="ciudad">Ciudad *</label>
+          <input id="ciudad" maxlength="40" placeholder="Ej: Cali">
+        </div>
+        <div>
+          <label for="celular">Celular <small>(opcional)</small></label>
+          <input id="celular" type="tel" inputmode="numeric" maxlength="15" placeholder="300 000 0000">
+        </div>
+      </div>
+
+      <div class="fila">
+        <div>
+          <label for="cargoActual">Cargo actual *</label>
+          <input id="cargoActual" maxlength="60" placeholder="Ej: Asesor de experiencia">
+        </div>
+        <div>
+          <label for="sede">Sede donde trabajas *</label>
+          <input id="sede" maxlength="50" placeholder="Ej: La 34">
+        </div>
+      </div>
+
+      <label for="motivo">¿Por qué quieres participar? *</label>
+      <textarea id="motivo" maxlength="500" placeholder="Cuéntanos en pocas líneas qué te motiva de este cargo."></textarea>
+      <div class="contador"><span id="cMotivo">0</span>/500</div>
+
+      <label for="habilidades">Tus habilidades o experiencias para el cargo *</label>
+      <textarea id="habilidades" maxlength="500" placeholder="Ej: atención por WhatsApp, manejo de Excel, redes sociales, ventas…"></textarea>
+      <div class="contador"><span id="cHabilidades">0</span>/500</div>
+
+      <p class="msg-error" id="msgError">Completa los campos marcados para continuar 👆</p>
+      <button class="btn btn-principal" id="btnContinuar" type="button">Continuar ✉️</button>
+    </section>
+
+    <!-- ======================= PASO 2: CORREO LISTO ======================= -->
+    <section id="listo">
+      <div class="aviso-cv">📎 <b>Último paso:</b> cuando se abra tu correo, <b>adjunta tu hoja de vida</b> y toca <b>Enviar</b>. ¡Todo lo demás ya está escrito!</div>
+
+      <a class="btn btn-principal" id="btnApp" href="#">📱 Abrir en mi app de correo</a>
+      <div class="opciones">
+        <a class="btn btn-sec" id="btnGmail" href="#" target="_blank" rel="noopener">📧 Gmail</a>
+        <a class="btn btn-sec" id="btnOutlook" href="#" target="_blank" rel="noopener">📨 Hotmail / Outlook</a>
+      </div>
+
+      <div class="vista-titulo">ASÍ SE VERÁ TU CORREO</div>
+      <div class="vista" id="vistaCorreo"></div>
+      <button class="enlace" id="btnCopiar" type="button">📋 Copiar el mensaje (por si prefieres pegarlo)</button>
+      <div class="ok" id="okCopia">¡Mensaje copiado! ✅</div>
+      <button class="enlace" id="btnEditar" type="button">✏️ Corregir mis datos</button>
+    </section>
+  </div>
+
+  <p class="pie">Tus datos solo se usan para armar el correo en tu propio celular; esta página no los guarda ni los envía a ningún lado.<br>Gestión Humana · Supertiendas Cañaveral S.A.S.</p>
+</main>
+
+<script>
+/* ============================================================================
+   1. CONFIGURACIÓN: datos de la convocatoria (se pueden cambiar por el link)
+   ============================================================================ */
+const parametros = new URLSearchParams(location.search);
+const CONVOCATORIA = {
+  cargo:  parametros.get('cargo')  || 'Auxiliar E-commerce',
+  ciudad: parametros.get('ciudad') || 'Cali',
+  cierre: parametros.get('cierre') || '20 de diciembre de 2026',
+  correo: parametros.get('correo') || 'lflopez@supertiendascanaveral.com'
+};
+// Asunto exacto que pide Gestión Humana
+const ASUNTO = 'CONVOCATORIA INTERNA para ' + CONVOCATORIA.cargo.toUpperCase().replace(/-/g, ' ');
+
+/* Atajo para buscar elementos por id */
+const $ = id => document.getElementById(id);
+
+/* ============================================================================
+   2. PINTAR LOS DATOS DE LA CONVOCATORIA EN EL ENCABEZADO
+      (textContent evita que alguien meta código por el link)
+   ============================================================================ */
+$('txtCargo').textContent = CONVOCATORIA.cargo;
+document.title = 'Postulación: ' + CONVOCATORIA.cargo + ' · Cañaveral';
+const partes = [];
+if (CONVOCATORIA.ciudad) partes.push('📍 ' + CONVOCATORIA.ciudad);
+if (CONVOCATORIA.cierre) partes.push('⏳ Cierra: ' + CONVOCATORIA.cierre);
+$('txtDatos').textContent = partes.join('   ·   ');
+
+/* ============================================================================
+   3. CAMPOS DEL FORMULARIO
+      obligatorio = true -> no deja continuar si está vacío
+   ============================================================================ */
+const CAMPOS = [
+  { id:'nombre',      obligatorio:true  },
+  { id:'ciudad',      obligatorio:true  },
+  { id:'celular',     obligatorio:false },
+  { id:'cargoActual', obligatorio:true  },
+  { id:'sede',        obligatorio:true  },
+  { id:'motivo',      obligatorio:true  },
+  { id:'habilidades', obligatorio:true  }
+];
+
+/* ============================================================================
+   4. BORRADOR AUTOMÁTICO
+      Si la persona sale a su correo y vuelve, sus datos siguen ahí.
+      Se guarda solo en su celular (localStorage). try/catch por si el
+      navegador no deja guardar (modo incógnito, etc.).
+   ============================================================================ */
+const CLAVE_BORRADOR = 'postulacion-canaveral-' + CONVOCATORIA.cargo;
+
+function guardarBorrador(){
+  try{
+    const datos = {};
+    CAMPOS.forEach(c => datos[c.id] = $(c.id).value);
+    localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(datos));
+  }catch(e){ /* sin almacenamiento: no pasa nada */ }
+}
+function cargarBorrador(){
+  try{
+    const datos = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || '{}');
+    CAMPOS.forEach(c => { if (datos[c.id]) $(c.id).value = datos[c.id]; });
+  }catch(e){}
+}
+
+/* Contadores de caracteres de las cajas de texto largas */
+function actualizarContadores(){
+  $('cMotivo').textContent = $('motivo').value.length;
+  $('cHabilidades').textContent = $('habilidades').value.length;
+}
+
+/* Cada vez que escriben: guardar borrador, actualizar contadores y quitar el rojo */
+CAMPOS.forEach(c => $(c.id).addEventListener('input', () => {
+  $(c.id).classList.remove('invalido');
+  guardarBorrador();
+  actualizarContadores();
+}));
+
+/* ============================================================================
+   5. VALIDAR: revisa los obligatorios y marca en rojo los vacíos
+   ============================================================================ */
+function validar(){
+  let primero = null;
+  CAMPOS.forEach(c => {
+    const vacio = c.obligatorio && !$(c.id).value.trim();
+    $(c.id).classList.toggle('invalido', vacio);
+    if (vacio && !primero) primero = $(c.id);
+  });
+  $('msgError').style.display = primero ? 'block' : 'none';
+  if (primero) primero.focus();
+  return !primero;
+}
+
+/* ============================================================================
+   6. ARMAR EL TEXTO DEL CORREO con los datos que escribió la persona
+   ============================================================================ */
+function armarCuerpo(){
+  const v = id => $(id).value.trim();
+  let texto =
+    'Cordial saludo,\n\n' +
+    'Me postulo a la convocatoria interna para el cargo de ' + CONVOCATORIA.cargo + '.\n\n' +
+    'Nombre completo: ' + v('nombre') + '\n' +
+    'Ciudad: ' + v('ciudad') + '\n' +
+    'Cargo actual: ' + v('cargoActual') + '\n' +
+    'Sede: ' + v('sede') + '\n';
+  if (v('celular')) texto += 'Celular: ' + v('celular') + '\n';
+  texto +=
+    '\n¿Por qué deseo participar?\n' + v('motivo') + '\n\n' +
+    'Mis habilidades o experiencias para el cargo:\n' + v('habilidades') + '\n\n' +
+    'Adjunto mi hoja de vida.\n\n' +
+    'Quedo atento(a). ¡Muchas gracias!\n' + v('nombre');
+  return texto;
+}
+
+/* ============================================================================
+   7. ARMAR LOS 3 ENLACES (app del celular, Gmail web y Outlook web)
+      encodeURIComponent convierte tildes, espacios y saltos de línea
+      para que viajen bien dentro del link.
+   ============================================================================ */
+function prepararEnlaces(cuerpo){
+  const para = CONVOCATORIA.correo;
+  const s = encodeURIComponent(ASUNTO);
+  const b = encodeURIComponent(cuerpo);
+  $('btnApp').href     = 'mailto:' + para + '?subject=' + s + '&body=' + b;
+  $('btnGmail').href   = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + para + '&su=' + s + '&body=' + b;
+  $('btnOutlook').href = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + para + '&subject=' + s + '&body=' + b;
+  // Vista previa: Para + Asunto + mensaje
+  $('vistaCorreo').textContent = 'Para: ' + para + '\nAsunto: ' + ASUNTO + '\n\n' + cuerpo;
+}
+
+/* ============================================================================
+   8. CAMBIAR ENTRE PASO 1 (formulario) Y PASO 2 (correo listo)
+   ============================================================================ */
+function mostrarPaso(n){
+  $('formulario').style.display = n === 1 ? 'block' : 'none';
+  $('listo').style.display      = n === 1 ? 'none'  : 'block';
+  $('p1').classList.toggle('activo', true);
+  $('p2').classList.toggle('activo', n >= 2);
+  $('p3').classList.toggle('activo', n >= 2);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('btnContinuar').addEventListener('click', () => {
+  if (!validar()) return;
+  prepararEnlaces(armarCuerpo());
+  mostrarPaso(2);
+});
+$('btnEditar').addEventListener('click', () => mostrarPaso(1));
+
+/* Copiar el mensaje al portapapeles (respaldo si ningún botón abre el correo) */
+$('btnCopiar').addEventListener('click', async () => {
+  const texto = 'Para: ' + CONVOCATORIA.correo + '\nAsunto: ' + ASUNTO + '\n\n' + armarCuerpo();
+  try{
+    await navigator.clipboard.writeText(texto);
+  }catch(e){
+    // Plan B para navegadores viejos: seleccionar un textarea temporal y copiar
+    const t = document.createElement('textarea');
+    t.value = texto; document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); }catch(_){}
+    t.remove();
+  }
+  $('okCopia').style.display = 'block';
+  setTimeout(() => $('okCopia').style.display = 'none', 2500);
+});
+
+/* ============================================================================
+   9. ARRANQUE
+   ============================================================================ */
+cargarBorrador();
+actualizarContadores();
+mostrarPaso(1);
+</script>
+</body>
+</html>
