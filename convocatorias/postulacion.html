@@ -7,8 +7,8 @@
     1. El colaborador llena sus datos (nombre, ciudad, cargo, sede, motivo...).
     2. La página arma el correo YA ESCRITO con esos datos, el asunto correcto
        y el destinatario.
-    3. Lo abre en su app de correo, Gmail u Outlook/Hotmail. Él solo adjunta
-       la hoja de vida y envía.
+    3. Lo abre en su app de correo, Gmail u Outlook/Hotmail. Él solo toca Enviar.
+       (No se pide hoja de vida.)
 
   Cómo reutilizarla para otras convocatorias (sin tocar el código):
     Se cambian los datos con parámetros en el link, por ejemplo:
@@ -16,11 +16,9 @@
       cargo  -> nombre del cargo (se usa en el título y en el asunto)
       ciudad -> ciudad de la convocatoria (opcional)
       cierre -> fecha de cierre que se muestra (opcional)
-      correo -> correo que recibe las postulaciones (opcional; por defecto el de abajo)
+      correo -> correo que recibe las postulaciones (opcional; por defecto lflopez@stcanaveral.com)
 
   Dónde va: carpeta convocatorias/ del repo logo-canaveral.png (GitHub Pages).
-  Nota: ningún navegador permite adjuntar archivos a un correo desde un link,
-  por eso la hoja de vida la adjunta la persona al final.
   ============================================================================
 -->
 <html lang="es">
@@ -42,7 +40,10 @@
 
   /* ---------- Encabezado verde ---------- */
   .cabecera{background:radial-gradient(circle at 80% 0%,#2a7a3a 0%,var(--bosque) 35%,var(--tinta) 100%);color:#fff;padding:22px 16px 64px;text-align:center}
-  .cabecera img{width:170px;height:auto;display:block;margin:0 auto 14px}
+  .marcas{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 14px}
+  .marcas img{width:140px;height:auto;display:block}
+  .marcas img.crece{width:auto;height:52px}
+  .separador{width:2px;height:44px;background:rgba(255,255,255,.35)}
   .pastilla{display:inline-block;background:var(--lima);color:var(--tinta);font-weight:800;font-size:12px;letter-spacing:2px;padding:6px 14px;border-radius:20px}
   .cabecera h1{margin:10px 0 4px;font-size:26px;line-height:32px;font-weight:900}
   .cabecera h1 span{color:var(--lima);white-space:nowrap}
@@ -89,7 +90,12 @@
 
 <!-- ======================= ENCABEZADO ======================= -->
 <header class="cabecera">
-  <img src="../logo-canaveral-blanco.png" alt="Supertiendas Cañaveral">
+  <!-- Co-marca: logo Cañaveral | sello Crece con nosotros -->
+  <div class="marcas">
+    <img src="../logo-canaveral-blanco.png" alt="Supertiendas Cañaveral">
+    <span class="separador"></span>
+    <img src="../crece-con-nosotros/crece-con-nosotros-blanco.png" alt="Crece con nosotros" class="crece">
+  </div>
   <span class="pastilla">📢 CONVOCATORIA INTERNA</span>
   <h1>Postúlate a <span id="txtCargo">Auxiliar E-commerce</span></h1>
   <div class="datos" id="txtDatos"></div>
@@ -102,7 +108,7 @@
     <div class="pasos">
       <div class="paso activo" id="p1"><i>1</i>Tus datos</div>
       <div class="paso" id="p2"><i>2</i>Abre tu correo</div>
-      <div class="paso" id="p3"><i>3</i>Adjunta tu HV y envía</div>
+      <div class="paso" id="p3"><i>3</i>Toca Enviar</div>
     </div>
 
     <!-- ======================= PASO 1: FORMULARIO ======================= -->
@@ -112,14 +118,17 @@
 
       <div class="fila">
         <div>
-          <label for="ciudad">Ciudad *</label>
-          <input id="ciudad" maxlength="40" placeholder="Ej: Cali">
+          <label for="cedula">Cédula *</label>
+          <input id="cedula" inputmode="numeric" maxlength="12" placeholder="Solo números">
         </div>
         <div>
-          <label for="celular">Celular <small>(opcional)</small></label>
-          <input id="celular" type="tel" inputmode="numeric" maxlength="15" placeholder="300 000 0000">
+          <label for="celular">Celular *</label>
+          <input id="celular" type="tel" inputmode="numeric" maxlength="10" placeholder="300 000 0000">
         </div>
       </div>
+
+      <label for="ciudad">Ciudad *</label>
+      <input id="ciudad" maxlength="40" placeholder="Ej: Cali">
 
       <div class="fila">
         <div>
@@ -140,13 +149,13 @@
       <textarea id="habilidades" maxlength="500" placeholder="Ej: atención por WhatsApp, manejo de Excel, redes sociales, ventas…"></textarea>
       <div class="contador"><span id="cHabilidades">0</span>/500</div>
 
-      <p class="msg-error" id="msgError">Completa los campos marcados para continuar 👆</p>
+      <p class="msg-error" id="msgError">Revisa los campos en rojo: todos son obligatorios, la cédula solo números y el celular de 10 dígitos 👆</p>
       <button class="btn btn-principal" id="btnContinuar" type="button">Continuar ✉️</button>
     </section>
 
     <!-- ======================= PASO 2: CORREO LISTO ======================= -->
     <section id="listo">
-      <div class="aviso-cv">📎 <b>Último paso:</b> cuando se abra tu correo, <b>adjunta tu hoja de vida</b> y toca <b>Enviar</b>. ¡Todo lo demás ya está escrito!</div>
+      <div class="aviso-cv">✅ <b>Último paso:</b> cuando se abra tu correo, revisa que todo esté bien y toca <b>Enviar</b>. ¡Ya está todo escrito!</div>
 
       <a class="btn btn-principal" id="btnApp" href="#">📱 Abrir en mi app de correo</a>
       <div class="opciones">
@@ -162,7 +171,7 @@
     </section>
   </div>
 
-  <p class="pie">Tus datos solo se usan para armar el correo en tu propio celular; esta página no los guarda ni los envía a ningún lado.<br>Gestión Humana · Supertiendas Cañaveral S.A.S.</p>
+  <p class="pie">Tus datos solo se usan para armar el correo en tu celular; esta página no los envía a ningún lado.<br>Gestión Humana · Supertiendas Cañaveral S.A.S.</p>
 </main>
 
 <script>
@@ -174,7 +183,7 @@ const CONVOCATORIA = {
   cargo:  parametros.get('cargo')  || 'Auxiliar E-commerce',
   ciudad: parametros.get('ciudad') || 'Cali',
   cierre: parametros.get('cierre') || '20 de diciembre de 2026',
-  correo: parametros.get('correo') || 'lflopez@supertiendascanaveral.com'
+  correo: parametros.get('correo') || 'lflopez@stcanaveral.com'
 };
 // Asunto exacto que pide Gestión Humana
 const ASUNTO = 'CONVOCATORIA INTERNA para ' + CONVOCATORIA.cargo.toUpperCase().replace(/-/g, ' ');
@@ -199,8 +208,9 @@ $('txtDatos').textContent = partes.join('   ·   ');
    ============================================================================ */
 const CAMPOS = [
   { id:'nombre',      obligatorio:true  },
+  { id:'cedula',      obligatorio:true  },
+  { id:'celular',     obligatorio:true  },
   { id:'ciudad',      obligatorio:true  },
-  { id:'celular',     obligatorio:false },
   { id:'cargoActual', obligatorio:true  },
   { id:'sede',        obligatorio:true  },
   { id:'motivo',      obligatorio:true  },
@@ -218,7 +228,7 @@ const CLAVE_BORRADOR = 'postulacion-canaveral-' + CONVOCATORIA.cargo;
 function guardarBorrador(){
   try{
     const datos = {};
-    CAMPOS.forEach(c => datos[c.id] = $(c.id).value);
+    CAMPOS.forEach(c => { if (c.id !== 'cedula') datos[c.id] = $(c.id).value; });
     localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(datos));
   }catch(e){ /* sin almacenamiento: no pasa nada */ }
 }
@@ -248,7 +258,11 @@ CAMPOS.forEach(c => $(c.id).addEventListener('input', () => {
 function validar(){
   let primero = null;
   CAMPOS.forEach(c => {
-    const vacio = c.obligatorio && !$(c.id).value.trim();
+    const valor = $(c.id).value.trim();
+    let vacio = c.obligatorio && !valor;
+    // Formato: cédula solo números (6 a 10 dígitos) y celular de 10 dígitos
+    if (!vacio && c.id === 'cedula')  vacio = !/^\d{6,10}$/.test(valor.replace(/[.\s]/g,''));
+    if (!vacio && c.id === 'celular') vacio = !/^3\d{9}$/.test(valor.replace(/\s/g,''));
     $(c.id).classList.toggle('invalido', vacio);
     if (vacio && !primero) primero = $(c.id);
   });
@@ -266,14 +280,14 @@ function armarCuerpo(){
     'Cordial saludo,\n\n' +
     'Me postulo a la convocatoria interna para el cargo de ' + CONVOCATORIA.cargo + '.\n\n' +
     'Nombre completo: ' + v('nombre') + '\n' +
+    'Cédula: ' + v('cedula') + '\n' +
+    'Celular: ' + v('celular') + '\n' +
     'Ciudad: ' + v('ciudad') + '\n' +
     'Cargo actual: ' + v('cargoActual') + '\n' +
     'Sede: ' + v('sede') + '\n';
-  if (v('celular')) texto += 'Celular: ' + v('celular') + '\n';
   texto +=
     '\n¿Por qué deseo participar?\n' + v('motivo') + '\n\n' +
     'Mis habilidades o experiencias para el cargo:\n' + v('habilidades') + '\n\n' +
-    'Adjunto mi hoja de vida.\n\n' +
     'Quedo atento(a). ¡Muchas gracias!\n' + v('nombre');
   return texto;
 }
